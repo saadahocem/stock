@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>Stitch - إضافة منتج جديد</title>
+    <style>
+        :root {
+            --bg-body: #f8f9fb;
+            --sidebar-bg: #ffffff;
+            --primary-dark: #2c3e50;
+            --accent-green: #4db6ac;
+            --text-main: #334155;
+            --card-shadow: 0 4px 20px rgba(0,0,0,0.03);
+            --border-color: #edf2f7;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Tahoma, sans-serif; 
+            margin: 0; display: flex; background: var(--bg-body); height: 100vh; color: var(--text-main);
+        }
+
+        /* القائمة الجانبية - Sidebar */
+        .sidebar { width: 240px; background: var(--sidebar-bg); border-left: 1px solid var(--border-color); display: flex; flex-direction: column; padding: 25px; }
+        .logo { font-weight: bold; font-size: 1.3rem; margin-bottom: 40px; color: var(--primary-dark); }
+        .nav-item { padding: 12px 15px; border-radius: 10px; margin-bottom: 8px; color: #64748b; text-decoration: none; display: block; transition: 0.3s; }
+        .nav-item:hover { background: #f1f5f9; }
+        .nav-item.active { background: #f0fdfa; color: var(--accent-green); font-weight: 600; }
+
+        /* المحتوى الرئيسي */
+        .main-content { flex: 1; padding: 40px; display: flex; flex-direction: column; align-items: center; overflow-y: auto; }
+        
+        .form-card { 
+            background: white; 
+            width: 100%; 
+            max-width: 500px; 
+            padding: 40px; 
+            border-radius: 20px; 
+            box-shadow: var(--card-shadow);
+            margin-top: 20px;
+        }
+
+        .form-header { text-align: center; margin-bottom: 30px; }
+        .form-header h1 { font-size: 1.6rem; color: var(--primary-dark); margin: 0 0 10px 0; }
+        .form-header p { color: #94a3b8; font-size: 0.9rem; margin: 0; }
+
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem; color: #475569; }
+        
+        .form-input { 
+            width: 100%; 
+            padding: 12px 15px; 
+            border: 1px solid #e2e8f0; 
+            border-radius: 10px; 
+            font-size: 1rem; 
+            outline: none; 
+            transition: 0.2s;
+            box-sizing: border-box;
+        }
+        .form-input:focus { border-color: var(--accent-green); box-shadow: 0 0 0 3px rgba(77, 182, 172, 0.1); }
+
+        .btn-submit { 
+            width: 100%; 
+            background: var(--accent-green); 
+            color: white; 
+            border: none; 
+            padding: 14px; 
+            border-radius: 10px; 
+            font-size: 1rem; 
+            font-weight: bold; 
+            cursor: pointer; 
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+        .btn-submit:hover { background: #3fa398; transform: translateY(-1px); }
+        
+        .back-link { display: block; text-align: center; margin-top: 20px; color: #94a3b8; text-decoration: none; font-size: 0.9rem; }
+        .back-link:hover { color: var(--primary-dark); }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo"> لوحة التحكم</div>
+        <nav>
+            <a href="{{ url_for('home') }}" class="nav-item">🏠 الرئيسية</a>
+            <a href="{{ url_for('manager_dashboard') }}" class="nav-item">📋 إدارة الطلبات</a>
+            <a href="{{ url_for('new_stock') }}" class="nav-item active">➕ إضافة مخزون</a>
+            <a href="{{ url_for('logout') }}" class="nav-item" style="margin-top: auto; color: #ef4444;">🚪 تسجيل الخروج</a>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        {% with messages = get_flashed_messages() %}
+  {% if messages %}
+    {% for message in messages %}
+      <div style="background: #e6fffa; color: #0d9488; padding: 15px; border-radius: 10px; margin-bottom: 20px; font-size: 0.9rem; border: 1px solid #b2f5ea; text-align: center;">
+          ✅ {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+        <div class="form-card">
+            <div class="form-header">
+                <h1>إضافة منتج جديد للمخزن 📦</h1>
+                <p>أدخل تفاصيل الصنف الجديد ليتم إدراجه في القائمة</p>
+            </div>
+
+            <form method="POST">
+                <div class="form-group">
+                    <label>اسم المنتج</label>
+                    <input type="text" name="name" class="form-input" required placeholder="مثلاً: أوراق، خرطوشة ">
+                </div>
+                
+                <div class="form-group">
+                    <label>الكمية الأولية</label>
+                    <input type="number" name="stock" class="form-input" min="1" required placeholder="0">
+                </div>
+                
+                <button type="submit" class="btn-submit">
+                    حفظ المنتج في المخزن
+                </button>
+            </form>
+
+            <a href="{{ url_for('home') }}" class="back-link">العودة للرئيسية</a>
+        </div>
+
+    </div>
+
+</body>
+</html>

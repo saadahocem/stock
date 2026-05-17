@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول - وزارة العدل</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&family=Amiri:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-dark: #05142b;
+            --accent-gold: #c5a059;
+            --bg-overlay: rgba(5, 20, 43, 0.85);
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(var(--bg-overlay), var(--bg-overlay)), 
+                        url('https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?q=80&w=2000');
+            background-size: cover;
+            background-position: center;
+            height: 100vh;
+            margin: 0;
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            overflow: hidden; 
+        }
+
+        .login-card {
+            background: #ffffff;
+            width: 90%;
+            max-width: 400px;
+            padding: 25px 35px; /* تقليل الحشو العلوي قليلاً لتعويض كبر الشعار */
+            border-radius: 25px;
+            text-align: center;
+            border-top: 8px solid var(--accent-gold);
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            box-sizing: border-box;
+        }
+
+        .logo-container {
+            margin-bottom: 15px;
+            margin-top: 5px;
+        }
+
+        /* ✅ تكبير الشعار مع الحفاظ على التناسب */
+        .logo-container img {
+            width: 130px; 
+            height: auto; /* ترك الارتفاع تلقائي لمنع التشوه */
+            max-height: 130px;
+            object-fit: contain;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.1));
+        }
+
+        .header-text {
+            margin-bottom: 15px;
+        }
+
+        .country-name {
+            font-family: 'Amiri', serif;
+            font-size: 1.05rem;
+            color: #444;
+            margin-bottom: 2px;
+            display: block;
+        }
+
+        .ministry-name {
+            font-size: 1.7rem;
+            color: var(--primary-dark);
+            font-weight: 900;
+            border-top: 2px solid var(--accent-gold);
+            display: inline-block;
+            padding-top: 5px;
+            margin-top: 0px;
+        }
+
+        .system-title {
+            background: var(--primary-dark);
+            color: var(--accent-gold);
+            padding: 4px 15px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            display: inline-block;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+
+        form {
+            margin-top: 5px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            margin-bottom: 12px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            outline: none;
+            box-sizing: border-box;
+            background: #f8fafc;
+            text-align: center;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary-dark);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 5px;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #0a1e3d;
+            filter: brightness(1.1);
+        }
+
+        .copyright {
+            margin-top: 15px;
+            font-size: 0.75rem;
+            color: #777;
+            border-top: 1px solid #f1f5f9;
+            padding-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <div class="logo-container">
+            <img src="{{ url_for('static', filename='logo.png') }}" alt="وزارة العدل">
+        </div>
+
+        <div class="header-text">
+            <span class="country-name">الــجمـهورية الــجزائريــــة الـديـمقــراطـية الــشعــبيــة</span>
+            <span class="ministry-name">وزارة العدل</span>
+            <br>
+            <div class="system-title">نظام إدارة المخزن</div>
+        </div>
+
+        <form method="POST">
+            <input type="text" name="username" placeholder="اسم المستخدم" required autofocus>
+            <input type="password" name="password" placeholder="كلمة المرور" required>
+            <button type="submit">تسجيل دخول</button>
+        </form>
+
+        <div class="copyright">
+             وزارة العدل 2026 &copy; جميع الحقوق محفوظة
+        </div>
+    </div>
+
+</body>
+</html>

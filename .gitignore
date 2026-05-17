@@ -1,0 +1,21 @@
+# Virtual environment
+venv/
+env/
+.venv/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+__pycache__/
+*.pyc
+*.pyd
+
+# Build output
+bin/
+obj/
+dist/
+build/
+
+# Environment variables
+.env

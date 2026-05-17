@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <title> المخزون - لوحة التحكم</title>
+    <style>
+        :root {
+            --bg-body: #f8f9fb;
+            --sidebar-bg: #ffffff;
+            --primary-dark: #2c3e50;
+            --accent-green: #4db6ac;
+            --text-main: #334155;
+            --card-shadow: 0 4px 20px rgba(0,0,0,0.03);
+            --border-color: #edf2f7;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            margin: 0; 
+            display: flex; 
+            background-color: var(--bg-body); 
+            height: 100vh; 
+            color: var(--text-main);
+        }
+
+        /* القائمة الجانبية - Sidebar */
+        .sidebar {
+            width: 260px;
+            background: var(--sidebar-bg);
+            border-left: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 25px;
+        }
+
+        .logo { font-weight: bold; font-size: 1.3rem; margin-bottom: 40px; color: var(--primary-dark); display: flex; align-items: center; gap: 10px; }
+
+        .nav-menu { list-style: none; padding: 0; flex-grow: 1; }
+        .nav-item { 
+            padding: 14px 18px; 
+            border-radius: 10px; 
+            margin-bottom: 8px; 
+            cursor: pointer; 
+            transition: 0.3s;
+            color: #64748b;
+            text-decoration: none;
+            display: block;
+            font-size: 1rem;
+        }
+        .nav-item.active { background: #f0fdfa; color: var(--accent-green); font-weight: 600; }
+        .nav-item:hover:not(.active) { background: #f1f5f9; }
+
+        .logout-btn { color: #ef4444; border-top: 1px solid var(--border-color); padding-top: 20px; text-decoration: none; font-weight: bold; }
+
+        /* المحتوى الرئيسي */
+        .main-content { flex: 1; padding: 40px; overflow-y: auto; }
+         
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 35px; }
+        .header h1 { font-size: 1.8rem; margin: 0; color: #1e293b; }
+        .user-badge { background: white; padding: 10px 20px; border-radius: 12px; box-shadow: var(--card-shadow); font-weight: 500; }
+
+        /* بطاقات الإحصائيات العلويّة */
+        .stats-container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; margin-bottom: 35px; }
+        .stat-card { 
+            background: white; 
+            padding: 25px; 
+            border-radius: 18px; 
+            box-shadow: var(--card-shadow); 
+            display: flex;
+            flex-direction: column;
+        }
+        .stat-card.dark { background: #455a64; color: white; }
+        .stat-label { font-size: 0.9rem; color: #64748b; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .dark .stat-label { color: #cfd8dc; }
+        .stat-value { font-size: 2.2rem; font-weight: bold; }
+
+        /* تصميم الجداول والبطاقة المركزية */
+        .content-card { background: white; border-radius: 20px; box-shadow: var(--card-shadow); padding: 30px;}
+        .content-card h3 { margin-top: 0; margin-bottom: 20px; font-size: 1.2rem; color: #1e293b; }
+        
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: right; padding: 15px; color: #94a3b8; font-size: 0.85rem; border-bottom: 1px solid #f1f5f9; }
+        td { padding: 20px 15px; border-bottom: 1px solid #f1f5f9; font-size: 0.95rem; vertical-align: middle; }
+
+        /* الأوسمة والأزرار */
+        .badge { padding: 6px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+        .badge-success { background: #f0fdfa; color: #0f766e; }
+        .badge-warning { background: #fff7ed; color: #9a3412; }
+        .badge-danger { background: #fef2f2; color: #991b1b; }
+
+        .btn-action { 
+            background: #e6fffa; color: #0d9488; border: none; 
+            padding: 10px 20px; border-radius: 10px; cursor: pointer; font-weight: 600;
+            transition: 0.2s; text-decoration: none; font-size: 0.9rem;
+        }
+        .btn-action:hover { background: #b2f5ea; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo"> لوحة التحكم</div>
+        <nav class="nav-menu">
+            <a href="{{ url_for('home') }}" class="nav-item active">🏠 لوحة التحكم</a>
+            
+            {% if current_user.role in ['admin', 'Store Manager'] %}
+                <a href="{{ url_for('manager_dashboard') }}" class="nav-item">📋 إدارة الطلبات</a>
+                <a href="{{ url_for('new_stock') }}" class="nav-item">➕ تحديث المخزون</a>
+                <a href="{{ url_for('statistics') }}" class="nav-item">📊 الإحصائيات</a>
+            {% endif %}
+
+            {% if current_user.role == 'employee' %}
+                <a href="{{ url_for('last_orders') }}" class="nav-item">📦 طلباتي السابقة</a>
+            {% endif %}
+        </nav>
+        <a href="{{ url_for('logout') }}" class="logout-btn">🚪 تسجيل الخروج</a>
+    </div>
+
+    <div class="main-content">
+        
+        <div class="header">
+            <div>
+                <span style="color: #94a3b8; font-size: 0.8rem;">نظرة عامة تنفيذية</span>
+                <h1>معالجة العمليات</h1>
+            </div>
+            <div class="user-badge">
+                مرحباً بك، <b>{{ current_user.username }}</b> ✨
+            </div>
+        </div>
+
+        {% if current_user.role in ['admin', 'Store Manager'] %}
+    <div class="stats-container">
+        <div class="stat-card">
+            <div class="stat-label">إجمالي الأصناف</div>
+            <div class="stat-value">{{ items|length }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">إجمالي الوحدات بالمخزن</div>
+            <div class="stat-value">
+                {% set total = namespace(value=0) %}
+                {% for i in items %}{% set total.value = total.value + i.stock %}{% endfor %}
+                {{ total.value }}
+            </div>
+        </div>
+        
+        <div class="stat-card dark" onclick="filterLowStock()" 
+             style="cursor: pointer; padding: 10px 15px; min-height: 60px; display: flex; flex-direction: column; justify-content: center; position: relative;">
+            <div class="stat-label" style="font-size: 0.75rem; margin-bottom: 2px;">تنبيهات المخزون</div>
+            <div class="stat-value" style="font-size: 1.4rem; line-height: 1;">
+                {% set low_count = namespace(v=0) %}
+                {% for i in items %}{% if i.stock < 5 %}{% set low_count.v = low_count.v + 1 %}{% endif %}{% endfor %}
+                {{ low_count.v }}
+            </div>
+            <span style="position: absolute; top: 5px; left: 10px; font-size: 0.7rem; opacity: 0.4;">⚠️</span>
+        </div>
+    </div>
+
+   
+
+        <div style="margin-bottom: 20px; position: relative; display: flex; align-items: center; gap: 10px;">
+            <input type="text" id="searchInput" onkeyup="searchProducts()" placeholder="البحث عن منتج بالاسم..." 
+                   style="width: 100%; padding: 12px 40px 12px 15px; border-radius: 12px; border: 1px solid #e2e8f0; outline: none; font-size: 0.95rem; box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);">
+            <span style="position: absolute; right: 15px; color: #94a3b8;">🔍</span>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>اسم المنتج</th>
+                    <th>الكمية المتوفرة</th>
+                    <th>الحالة</th>
+                    <th>إجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td><b>{{ item.name }}</b></td>
+                    <td>{{ item.stock }} وحدة</td>
+                    <td>
+                        {% if item.stock > 10 %}
+                            <span class="badge badge-success">متوفر</span>
+                        {% elif item.stock > 0 %}
+                            <span class="badge badge-warning">مخزون منخفض</span>
+                        {% else %}
+                            <span class="badge badge-danger">نافذ</span>
+                        {% endif %}
+                    </td>
+                    <td><a href="{{ url_for('new_stock') }}" class="btn-action">تحديث</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}
+
+{% if current_user.role == 'employee' %}
+    <div class="content-card" style="max-width: 450px; margin: 20px auto; border-top: 4px solid var(--accent-green);">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div style="padding: 12px; border-radius: 10px; margin-bottom: 15px; font-size: 0.9rem; text-align: center;
+                              {% if category == 'danger' %} background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca;
+                              {% elif category == 'warning' %} background: #fef3c7; color: #92400e; border: 1px solid #fde68a;
+                              {% else %} background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; {% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        <h3 style="text-align: center; margin-bottom: 25px; color: var(--primary-dark); font-family: 'Cairo', sans-serif;">تقديم طلب جديد 📝</h3>
+        <form action="{{ url_for('create_order') }}" method="POST">
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.85rem; color: #64748b;">اسم المنتج المطلوب</label>
+                <input list="products-list" name="item_name" required placeholder="اكتب اسم المنتج هنا..."
+                       style="width: 100%; padding: 14px; border: 1px solid #e2e8f0; border-radius: 12px; outline: none; 
+                              font-family: 'Courier New', monospace; font-size: 1rem; color: #2c3e50; background: #fafafa; box-sizing: border-box;">
+                <datalist id="products-list">
+                    {% for item in items %}
+                        {% if item.stock > 0 %}
+                            <option value="{{ item.name }} (متوفر: {{ item.stock }})"></option>
+                        {% endif %}
+                    {% endfor %}
+                </datalist>
+            </div>
+            <div style="margin-bottom: 25px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.85rem; color: #64748b;">الكمية</label>
+                <input type="number" name="quantity" min="1" value="1" required 
+                       style="width: 100%; padding: 14px; border: 1px solid #e2e8f0; border-radius: 12px; outline: none; 
+                              font-family: 'Segoe UI', sans-serif; box-sizing: border-box; background: #fafafa;">
+            </div>
+            <button type="submit" class="btn-action" style="width: 100%; padding: 15px; background: var(--primary-dark); color: white; border: none; border-radius: 12px; font-weight: bold; cursor: pointer; transition: 0.3s; font-size: 1rem;">
+                إرسال الطلب للمراجعة
+            </button>
+        </form>
+    </div>
+{% endif %}
+    </div>
+<script>
+function searchProducts() {
+    let input = document.getElementById('searchInput');
+    let filter = input.value.toLowerCase();
+    let table = document.querySelector("table");
+    let tr = table.getElementsByTagName("tr");
+
+    for (let i = 1; i < tr.length; i++) {
+        let td = tr[i].getElementsByTagName("td")[0]; // يبحث في العمود الأول (الاسم)
+        if (td) {
+            let txtValue = td.textContent || td.innerText;
+            if (txtValue.toLowerCase().indexOf(filter) > -1) {
+                tr[i].style.display = ""; // إظهار الصف
+            } else {
+                tr[i].style.display = "none"; // إخفاء الصف
+            }
+        }
+    }
+}
+
+function filterLowStock() {
+    let table = document.querySelector("table tbody");
+    let rows = table.getElementsByTagName("tr");
+    
+    // إفراغ خانة البحث لإظهار النتائج الجديدة بوضوح
+    document.getElementById('searchInput').value = "";
+
+    for (let i = 0; i < rows.length; i++) {
+        let stockCell = rows[i].getElementsByTagName("td")[1]; // عمود الكمية
+        if (stockCell) {
+            // استخراج الرقم من النص
+            let stockValue = parseInt(stockCell.innerText.replace(/[^0-9]/g, ''));
+            
+            if (stockValue < 5) {
+                rows[i].style.display = ""; // إظهار النافذ
+                rows[i].style.backgroundColor = "#fff5f5"; // تمييز لوني بسيط جداً
+            } else {
+                rows[i].style.display = "none"; // إخفاء المتوفر
+            }
+        }
+    }
+}
+
+</script>
+</body>
+</html>

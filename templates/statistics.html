@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إحصائيات المخزن المركزي - وزارة العدل</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-dark: #05142b;
+            --accent-gold: #c5a059;
+            --bg-soft: #f8fafc;
+            --border-color: #e2e8f0;
+            --text-gray: #64748b;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg-soft);
+            margin: 0;
+            padding: 30px;
+            color: var(--primary-dark);
+        }
+
+        /* رأس الصفحة المتناسق */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        .page-title h1 {
+            margin: 0;
+            font-size: 1.6rem;
+            font-weight: 900;
+        }
+
+        /* البطاقات الصغيرة والمتناسقة */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .mini-card {
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .mini-card:hover {
+            border-color: var(--accent-gold);
+            transform: translateY(-2px);
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-gray);
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--primary-dark);
+            line-height: 1;
+        }
+
+        /* الجدول المتناسق */
+        .table-section {
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .table-header {
+            padding: 15px 20px;
+            background: #fdfdfd;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f8fafc;
+            padding: 12px 20px;
+            text-align: right;
+            font-size: 0.8rem;
+            color: var(--text-gray);
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        td {
+            padding: 14px 20px;
+            font-size: 0.9rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        /* الأزرار */
+        .btn-pdf {
+            background-color: var(--primary-dark);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.3s;
+        }
+
+        .btn-pdf:hover {
+            background-color: #0c2144;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .btn-back {
+            color: var(--text-gray);
+            text-decoration: none;
+            font-size: 0.9rem;
+            margin-top: 20px;
+            display: inline-block;
+        }
+
+        .badge-status {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            background: #f1f5f9;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="page-header">
+        <div class="page-title">
+            <h1>📊 إحصائيات الاستهلاك العام</h1>
+        </div>
+        <a href="{{ url_for('download_report') }}" class="btn-pdf">
+            <span>📥</span> تحميل تقرير PDF
+        </a>
+    </div>
+
+    <div class="stats-grid">
+        <div class="mini-card" style="border-right: 4px solid var(--accent-gold);">
+            <div class="stat-label">إجمالي الاستهلاك (الشهري)</div>
+            <div class="stat-number">{{ total_consumed }}</div>
+        </div>
+
+        <div class="mini-card" style="border-right: 4px solid var(--primary-dark);">
+            <div class="stat-label">إجمالي الكميات المضافة</div>
+            <div class="stat-number">{{ total_added }}</div>
+        </div>
+
+        <div class="mini-card">
+            <div class="stat-label">أصناف المخزن</div>
+            <div class="stat-number">{{ items|length }}</div>
+        </div>
+
+        <div class="mini-card">
+            <div class="stat-label">التاريخ الحالي</div>
+            <div class="stat-number" style="font-size: 1.2rem;">2026-03-24</div>
+        </div>
+    </div>
+
+    <div class="table-section">
+        <div class="table-header">📦 تفاصيل حركة المخزون الكلية</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>اسم المنتج</th>
+                    <th>الرصيد المتوفر</th>
+                    <th>حالة النشاط</th>
+                    <th>آخر تحديث</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td><b>{{ item.name }}</b></td>
+                    <td>{{ item.stock }} وحدة</td>
+                    <td><span class="badge-status">نشط</span></td>
+                    <td style="color: var(--text-gray);">2026-03-01</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <a href="{{ url_for('home') }}" class="btn-back">🔙 العودة إلى لوحة التحكم</a>
+
+</body>
+</html>

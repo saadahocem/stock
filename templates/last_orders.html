@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stitch - طلباتي الأخيرة</title>
+    <style>
+        :root {
+            --bg-body: #f8f9fb;
+            --sidebar-bg: #ffffff;
+            --primary-dark: #2c3e50;
+            --accent-green: #4db6ac;
+            --text-main: #334155;
+            --card-shadow: 0 4px 20px rgba(0,0,0,0.03);
+            --border-color: #edf2f7;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Tahoma, sans-serif; 
+            margin: 0; display: flex; background: var(--bg-body); height: 100vh; color: var(--text-main);
+        }
+
+        /* القائمة الجانبية */
+        .sidebar { width: 240px; background: var(--sidebar-bg); border-left: 1px solid var(--border-color); display: flex; flex-direction: column; padding: 25px; }
+        .logo { font-weight: bold; font-size: 1.3rem; margin-bottom: 40px; color: var(--primary-dark); }
+        .nav-item { padding: 12px 15px; border-radius: 10px; margin-bottom: 8px; color: #64748b; text-decoration: none; display: block; transition: 0.3s; }
+        .nav-item:hover { background: #f1f5f9; }
+        .nav-item.active { background: #f0fdfa; color: var(--accent-green); font-weight: 600; }
+
+        /* المحتوى الرئيسي */
+        .main-content { flex: 1; padding: 40px; overflow-y: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        
+        /* البطاقة والجدول */
+        .content-card { background: white; border-radius: 20px; box-shadow: var(--card-shadow); padding: 30px; }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: right; padding: 15px; color: #94a3b8; font-size: 0.85rem; border-bottom: 1px solid #f1f5f9; text-transform: uppercase; }
+        td { padding: 20px 15px; border-bottom: 1px solid #f1f5f9; font-size: 0.95rem; }
+
+        /* الأوسمة (Badges) للحالات */
+        .badge { padding: 6px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+        .status-new { background: #fff7ed; color: #9a3412; } /* برتقالي للطلبات الجديدة */
+        .status-done { background: #f0fdfa; color: #0f766e; } /* أخضر للطلبات الجاهزة */
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo">Stitch 🧶</div>
+        <nav>
+            <a href="{{ url_for('home') }}" class="nav-item">🏠 الرئيسية</a>
+            <a href="{{ url_for('last_orders') }}" class="nav-item active">📦 طلباتي الأخيرة</a>
+            <a href="{{ url_for('logout') }}" class="nav-item" style="margin-top: auto; color: #ef4444;">🚪 تسجيل الخروج</a>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <div>
+                <span style="color: #94a3b8; font-size: 0.8rem;">سجل النشاط</span>
+                <h1 style="margin:0;">آخر 5 طلبات قمت بها</h1>
+            </div>
+            <div style="background: white; padding: 10px 20px; border-radius: 12px; box-shadow: var(--card-shadow);">
+                الموظف: <b>{{ current_user.username }}</b>
+            </div>
+        </div>
+
+        <div class="content-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>رقم الطلب</th>
+                        <th>المنتج المطلوب</th>
+                        <th>الكمية</th>
+                        <th>حالة الطلب</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td>#{{ order.id }}</td>
+                        <td><b>{{ order.product.name }}</b></td> <td>{{ order.quantity }} قطعة</td>
+                        <td>
+                            {% if order.status == 'جديد' %}
+                                <span class="badge status-new">قيد الانتظار</span>
+                            {% else %}
+                                <span class="badge status-done">{{ order.status }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+            <div style="margin-top: 25px; text-align: center;">
+                <a href="{{ url_for('home') }}" style="color: var(--accent-green); text-decoration: none; font-weight: bold; font-size: 0.9rem;">+ تقديم طلب جديد</a>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
